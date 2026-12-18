@@ -48,23 +48,34 @@ class GeneratorAgent:
         base_prompt = f"You are an expert software engineer specializing in {self.language}.\n"
         invalid_rule = self._get_invalid_input_instruction()
 
+        # Language‑specific safety guidance
+        lang_edge = ""
+        lang = self.language.lower()
+        if lang in ("java", "c++", "cpp"):
+            lang_edge = (
+                "Pay special attention to language‑specific safety: null reference checks, empty collection handling, "
+                "proper memory management, avoid unchecked casts, and prevent segmentation faults. "
+            )
+        # Universal loop‑guard to avoid timeouts
+        loop_guard = "Add explicit termination conditions and, when appropriate, a maximum‑iteration safeguard to avoid timeouts.\n"
+
         if genome.system_instruction_variant == "expert_coder":
             core = (
                 "Provide only the robust, clean, and fully correct code implementation. "
                 "Pay close attention to ALL edge cases including empty inputs, negative values, "
-                f"and cases where no solution exists. {invalid_rule}"
+                f"and cases where no solution exists. {lang_edge}{loop_guard}{invalid_rule}"
             )
         elif genome.system_instruction_variant == "pedantic_reviewer":
             core = (
                 "You are a meticulous code reviewer and software engineer. "
                 "Before writing any code, carefully reason about every edge case: "
-                "empty inputs, negative values, no-solution cases, duplicate values, and boundary conditions. "
-                f"{invalid_rule}"
+                "empty inputs, negative values, no‑solution cases, duplicate values, and boundary conditions. "
+                f"{lang_edge}{loop_guard}{invalid_rule}"
             )
         else:
             core = (
                 "You are a code generation assistant. Output code for the given problem. "
-                f"{invalid_rule}"
+                f"{lang_edge}{loop_guard}{invalid_rule}"
             )
 
         prompt = base_prompt + core
@@ -82,6 +93,7 @@ class GeneratorAgent:
                 prioritization=prioritization
             )
             if recent_memory:
+                recent_memory = recent_memory[:2000]  # truncate to keep prompt size manageable
                 prompt += (
                     "\n\n--- GLOBAL AGENT MEMORY (Lessons from Past Runs) ---\n"
                     + recent_memory

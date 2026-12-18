@@ -19,6 +19,7 @@ from typing import Optional
 
 
 ALLOWED_TOP_LEVEL_IMPORTS = {
+    "__future__",
     "os", "sys", "re", "json", "glob", "ast", "copy", "time", "math",
     "random", "pathlib", "typing", "dataclasses", "abc", "io", "logging",
     "hashlib", "asyncio", "functools", "itertools", "collections",

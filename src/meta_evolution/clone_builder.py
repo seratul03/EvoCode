@@ -136,10 +136,12 @@ class CloneBuilder:
     def _build_user_prompt(self, trigger: UpgradeTrigger, method_source: str, target_method: str = TARGET_METHOD) -> str:
         return (
             f"The agent '{trigger.agent_name}' has a rolling success rate of "
-            f"{trigger.rolling_success_rate:.1%} — it needs improvement.\n\n"
+            f"{trigger.rolling_success_rate:.1%} and needs a concrete prompt/logic upgrade to improve "
+            f"multi-language edge-case handling (especially Java/C++ type handling, null/empty guards, "
+            f"and avoiding timeouts/crashes) and overall fitness.\n\n"
             f"Here is the '{target_method}' method you must improve:\n\n"
             f"{method_source}\n\n"
-            f"Return ONLY the improved method body with the same def signature. "
+            f"Return ONLY the improved method body with the exact same def signature and parameters. "
             f"No markdown, no explanations."
         )
 
@@ -159,7 +161,7 @@ class CloneBuilder:
         return None
 
     def _apply_patch(self, original_source: str, method_name: str, new_method: str) -> str:
-        """Replace the target method in the original source with the new method."""
+        """Replace the target method in the original source with the new method, preserving class indentation."""
         if not new_method or not new_method.strip():
             return original_source
 
@@ -171,8 +173,14 @@ class CloneBuilder:
                     if node.name == method_name:
                         start = node.lineno - 1
                         end = node.end_lineno
-                        new_lines = lines[:start] + new_method.splitlines() + lines[end:]
-                        return "\n".join(new_lines)
+                        orig_line = lines[start]
+                        indent = orig_line[:len(orig_line) - len(orig_line.lstrip())]
+                        dedented = textwrap.dedent(new_method).strip("\n")
+                        reindented = textwrap.indent(dedented, indent)
+                        new_lines = lines[:start] + reindented.splitlines() + lines[end:]
+                        patched = "\n".join(new_lines)
+                        ast.parse(patched)
+                        return patched
         except Exception:
             pass
         return original_source

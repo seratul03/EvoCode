@@ -68,13 +68,28 @@ class MetaArena:
     def __init__(self, project_root: str = "."):
         self.project_root = os.path.abspath(project_root)
 
-    async def duel(self, original_path: str, challenger_path: str) -> DuelResult:
+    async def duel(
+        self,
+        original_path: str,
+        challenger_path: str,
+        duel_runs: int = 3,
+        duel_gens: int = 1,
+        duel_dataset: str = "benchmark_suite.json",
+        allow_tie_promotion: bool = False,
+        force_promote: bool = False,
+    ) -> DuelResult:
         """
         Runs the fast duel between original and challenger sequentially.
 
         Args:
-            original_path:    e.g. "src/agents/generator.py"
-            challenger_path:  Path to the challenger file in staging/
+            original_path:       e.g. "src/agents/generator.py"
+            challenger_path:     Path to the challenger file in staging/
+            duel_runs:           Number of benchmark problems per duel side (default 3)
+            duel_gens:           Generations per problem in duel (default 1)
+            duel_dataset:        Dataset file used for benchmarking
+            allow_tie_promotion: Promotes if challenger >= original (>0)
+            force_promote:       When True (explicit --force-meta-evolution), promotes valid
+                                 Referee-approved challenger that executes cleanly (>0 fitness)
 
         Returns:
             DuelResult with normalized fitness scores, metrics, and a winner flag.
@@ -89,6 +104,9 @@ class MetaArena:
                 agent_patch=None,
                 original_path=original_path,
                 report_dir=tmpdir_a,
+                duel_runs=duel_runs,
+                duel_gens=duel_gens,
+                duel_dataset=duel_dataset,
             )
 
         with tempfile.TemporaryDirectory() as tmpdir_b:
@@ -97,9 +115,22 @@ class MetaArena:
                 agent_patch=challenger_path,
                 original_path=original_path,
                 report_dir=tmpdir_b,
+                duel_runs=duel_runs,
+                duel_gens=duel_gens,
+                duel_dataset=duel_dataset,
             )
 
-        challenger_won = challenger_fitness > original_fitness
+        if force_promote and challenger_fitness > 0.0:
+            challenger_won = True
+            if challenger_fitness <= original_fitness:
+                print(
+                    f"[MetaArena] [FORCE] Promoting verified challenger "
+                    f"(challenger={challenger_fitness:.4f}, original={original_fitness:.4f})."
+                )
+        elif allow_tie_promotion:
+            challenger_won = (challenger_fitness >= original_fitness) and (challenger_fitness > 0.0)
+        else:
+            challenger_won = challenger_fitness > original_fitness
         result = DuelResult(
             original_fitness=original_fitness,
             challenger_fitness=challenger_fitness,
@@ -124,6 +155,9 @@ class MetaArena:
         agent_patch: str | None,
         original_path: str,
         report_dir: str,
+        duel_runs: int = 3,
+        duel_gens: int = 1,
+        duel_dataset: str = "benchmark_suite.json",
     ) -> tuple[float, dict]:
         """
         Runs a single EvoCode pipeline in a subprocess.
@@ -138,8 +172,9 @@ class MetaArena:
         python_exe = sys.executable
         cmd = [
             python_exe, "run_autonomous.py",
-            "--dataset", "benchmark_suite.json",
-            "--runs", "3",
+            "--dataset", duel_dataset,
+            "--runs", str(duel_runs),
+            "--gens", str(duel_gens),
             "--skip-meta-evolution"
         ]
 

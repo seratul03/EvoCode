@@ -231,7 +231,9 @@ async def run_autonomous_pipeline(n_runs: int, n_gens: int, memory_only: bool,
                                   disable_reviewer: bool = False,
                                   disable_optimizer: bool = False,
                                   baseline: str = "none",
-                                  pop_size: int = 3):
+                                  pop_size: int = 3,
+                                  force_meta_evolution: bool = False,
+                                  meta_target: str | None = None):
     print("=" * 60)
     print("       EvoCode Autonomous Self-Training Pipeline")
     print("=" * 60)
@@ -254,6 +256,8 @@ async def run_autonomous_pipeline(n_runs: int, n_gens: int, memory_only: bool,
         print("[Autonomous] Synthesizing memory from ALL un-processed structured reports...")
         await memory_agent.synthesize_latest(n_reports=50)
         print("\n[Autonomous] Memory synthesis complete.")
+        if force_meta_evolution and not skip_meta_evolution:
+            await _run_meta_evolution_phase(client, force=True, target_agent=meta_target)
         return
 
     if dataset_path:
@@ -368,18 +372,22 @@ async def run_autonomous_pipeline(n_runs: int, n_gens: int, memory_only: bool,
     print(f"  Memory updated at: memory/agent_memory.txt")
     print("=" * 60)
 
-    if not skip_meta_evolution:
-        await _run_meta_evolution_phase(client)
+    if not skip_meta_evolution or force_meta_evolution:
+        await _run_meta_evolution_phase(client, force=force_meta_evolution, target_agent=meta_target)
 
 
 
-async def _run_meta_evolution_phase(client: EvoClient) -> None:
+async def _run_meta_evolution_phase(
+    client: EvoClient,
+    force: bool = False,
+    target_agent: str | None = None,
+) -> None:
     """
     Runs the Phase 17 Meta-Evolution loop after the main pipeline completes.
 
     Steps:
-      1. Watcher checks rolling success rate.
-      2. If below threshold, CloneBuilder proposes two rewrites.
+      1. Watcher checks rolling success rate (or forces trigger if force=True).
+      2. If triggered, CloneBuilder proposes two rewrites.
       3. SourceJudge votes on the best proposal.
       4. Referee inspects the winner for safety.
       5. MetaArena runs a fast duel — Original vs. Challenger.
@@ -390,7 +398,7 @@ async def _run_meta_evolution_phase(client: EvoClient) -> None:
     print(f"{'='*60}")
 
     watcher = Watcher(threshold=0.50, window=10, max_failures=3)
-    trigger: UpgradeTrigger | None = watcher.check()
+    trigger: UpgradeTrigger | None = watcher.check(target_agent=target_agent, force=force)
 
     if trigger is None:
         print("[Meta-Evolution] Agents are healthy. No upgrade needed.")
@@ -418,7 +426,14 @@ async def _run_meta_evolution_phase(client: EvoClient) -> None:
         return
 
     arena = MetaArena()
-    result = await arena.duel(trigger.agent_file, winning_path)
+    result = await arena.duel(
+        trigger.agent_file,
+        winning_path,
+        duel_runs=2 if force else 3,
+        duel_gens=1,
+        allow_tie_promotion=force,
+        force_promote=force,
+    )
 
     watcher.record_upgrade_result(trigger.agent_file, succeeded=result.challenger_won)
 
@@ -535,6 +550,18 @@ if __name__ == "__main__":
         default=None,
         help="Random seed for reproducibility."
     )
+    parser.add_argument(
+        "--force-meta-evolution",
+        action="store_true",
+        help="Force Meta-Evolution to run and evaluate an agent source upgrade regardless of rolling pass rate."
+    )
+    parser.add_argument(
+        "--meta-target",
+        type=str,
+        default=None,
+        choices=["generator.py", "architect.py", "reviewer.py", "optimizer.py", "bugfixer.py", "template.py"],
+        help="Specific agent file in src/agents/ to target during Meta-Evolution."
+    )
 
     args = parser.parse_args()
     
@@ -560,5 +587,7 @@ if __name__ == "__main__":
         disable_reviewer=args.disable_reviewer,
         disable_optimizer=args.disable_optimizer,
         baseline=args.baseline,
-        pop_size=args.pop_size
+        pop_size=args.pop_size,
+        force_meta_evolution=args.force_meta_evolution,
+        meta_target=args.meta_target
     ))

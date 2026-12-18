@@ -861,3 +861,121 @@ LESSON: Monitor the fitness scores closely to ensure that the solution is optima
 ---
 # SOURCE_REPORT:18102026_13-07-12.json
 
+
+---
+---
+[MEMORY ENTRY - 2026-12-18 10:55:00]
+Problem: Problem 3 | Result: SOLVED | Best Fitness: 0.8600
+
+The two genomes that succeeded (0 and 2) used the default configuration: no prompt‑style tweaks, temperature 0.5, and the standard variant. Both passed all four test cases, with genome 2 achieving the highest fitness (0.86). This confirms that the baseline prompt and execution parameters are already well‑aligned with the problem’s requirements; no extra scaffolding was needed.
+
+The only mutated genome (1) added generic error‑handling code and switched to a different prompt style. Both changes introduced three crashes and dropped the pass count to 1/4, driving fitness down to 0.1135. The crashes stemmed from mismatched exception signatures and a prompt that altered the expected input format, showing that blind mutation of control flow or wording can break the delicate contract between the LLM and the test harness.
+
+No cross‑language transfer was attempted in this run, but the result reinforces that the simplest, language‑agnostic prompt often outperforms speculative rewrites.
+
+LESSON: Preserve the baseline prompt and temperature unless a concrete failure pattern is identified; unnecessary style changes frequently cause crashes.  
+LESSON: When adding error handling, mirror the exact exception patterns expected by the harness—generic try/except blocks can destabilize execution.
+---
+# SOURCE_REPORT:18122026_16-24-59.json
+
+
+---
+---
+[MEMORY ENTRY - 2026-12-18 10:55:00]
+Problem: Problem ID 2 | Result: SOLVED | Best Fitness: 0.8600
+
+The winning genome (Genome 2) succeeded without any explicit prompt style, temperature tuning, or mutation operators. A plain‑vanilla “standard” variant with default temperature (0.5) achieved perfect test coverage (4/4) and the highest fitness (0.8600). This indicates that for this class of problem the baseline language model output is already well‑aligned with the required solution, and additional prompting tricks or stochastic sampling did not provide marginal gains.
+
+All three genomes ran crash‑free and within time limits, confirming that the execution environment and resource caps are adequate for straightforward solutions. The lower‑scoring genome (Fitness 0.4000) shows that even with identical settings, random seed variation can produce sub‑optimal code; however, no mutations were applied, so the variance stemmed solely from the model’s inherent nondeterminism.
+
+No cross‑language translation was attempted, but the success of a language‑agnostic “no‑style” approach suggests that the same baseline prompt could be reused across languages without needing language‑specific scaffolding.
+
+LESSON: Start with the simplest “no‑style, standard” prompt; if it passes all tests, avoid unnecessary mutations or temperature tweaks.  
+LESSON: When baseline passes, reserve mutation budget for later generations or harder problems rather than expending it on already‑solved cases.
+---
+# SOURCE_REPORT:18122026_16-24-56.json
+
+
+---
+---
+[MEMORY ENTRY - 2026-12-18 10:55:00]
+Problem: Problem 4 | Result: SOLVED | Best Fitness: 0.8200
+
+The only successful genomes (1 and 2) required **no mutations** and passed all four test cases, achieving fitness 0.7940 and 0.8200 respectively. This shows the original baseline implementation was already correct; the EvoCode engine’s mutation engine added little value for this task. Genome 0 attempted a `fix_crash` mutation but still crashed, indicating the fix targeted a non‑existent fault and introduced new runtime errors.
+
+Since all three genomes used the default “None” prompt style and standard variant, the key insight is that **minimal intervention** can outperform aggressive mutation when the seed solution is sound. The higher fitness of genome 2 (0.8200 vs 0.7940) likely stemmed from stochastic factors (e.g., different random seed affecting internal ordering) rather than substantive code changes.
+
+No cross‑language transfers were attempted, and no timeouts occurred.
+
+LESSON: Preserve a stable baseline; only apply mutations when concrete failures are observed.
+LESSON: Validate crash‑fix mutations in isolation—blindly applying them can introduce new errors without improving fitness.
+---
+# SOURCE_REPORT:18122026_16-24-53.json
+
+
+---
+---
+[MEMORY ENTRY - 2026-12-18 10:54:46]
+Problem: ID 5 | Result: SOLVED | Best Fitness: 0.8800
+
+The two highest‑scoring genomes (0 and 2) succeeded with the default “standard” variant, temperature 0.5, and **no stylistic tweaks or explicit mutations**. Their prompts were concise, relied on the base reasoning chain, and passed all four test cases, achieving fitness 0.8471 and 0.8800 respectively. This indicates that for this class of problem the baseline prompt already captures the required logic; additional reasoning steps or edge‑case handling were unnecessary.
+
+Genome 1 deliberately added the mutations *increase_reasoning_steps* and *fix_edge_cases*. While it avoided crashes and timeouts, its fitness dropped to 0.0600, passing only one test. The extra steps introduced noise and over‑fitted to non‑existent edge conditions, degrading overall correctness.
+
+No cross‑language transfers were attempted in this run, and all executions completed within the time budget.
+
+LESSON: Start with the plain “standard” variant and minimal temperature; only introduce mutations after the baseline fails any test.  
+LESSON: Adding unnecessary reasoning depth or speculative edge‑case guards can hurt performance—trim back to the simplest effective prompt.
+---
+# SOURCE_REPORT:18122026_16-24-46.json
+
+
+---
+---
+[MEMORY ENTRY - 2026-12-18T10:55:02Z]
+Problem: Problem ID 1 | Result: SOLVED | Best Fitness: 0.9200
+The top‑performing genome (ID 2) reached 0.92 fitness without any mutations, style tweaks, or temperature adjustments—simply the default “standard” variant at T=0.5. Its clean 4/4 pass rate and zero crashes/timeouts show that the baseline prompt and execution pipeline were already well‑aligned with the problem’s requirements. The other two genomes, though also using the default settings, lagged (0.8893 and 0.4200), indicating that stochastic variation in the initial population can still affect early fitness, but no extra engineering was needed.
+
+No strategies failed in this run; all candidates executed cleanly, and the problem was solved in a single generation. Because the solution required no language‑specific tricks, there were no cross‑language transfer observations.
+
+LESSON: For straightforward tasks, the unmodified standard prompt at moderate temperature often yields optimal fitness—avoid unnecessary mutations or style changes.
+LESSON: Keep the population minimal when the baseline already scores high; it reduces compute while still allowing stochastic sampling to surface the best candidate quickly.
+---
+# SOURCE_REPORT:18122026_16-24-16.json
+
+
+---
+---
+[MEMORY ENTRY - 2026-12-18T10:34:09Z]
+Problem: Problem ID 999 | Result: UNSOLVED | Best Fitness: 0.9299
+
+The two surviving genomes that consistently passed all five test cases kept the original configuration: no prompt style, temperature 0.5, and the default “standard” variant. No mutations were applied, yet fitness rose from 0.8789 (Gen 1) to a peak of 0.9299 (Gen 2) and stayed high (0.9268) in Gen 3. This indicates that the baseline reasoning depth and prompt framing were already near‑optimal for the majority of cases.
+
+The only altered genome repeatedly received the mutations “increase_reasoning_steps” and “fix_edge_cases”. Despite the intent to handle harder inputs, its pass count remained at 2/5 and fitness hovered around 0.11–0.12 across generations. The added steps likely introduced noise or over‑fitting, while the edge‑case fixes were either irrelevant or incorrectly targeted, causing a net regression.
+
+No crashes or timeouts occurred, so stability was not an issue. All experiments stayed within the same language (presumably Python), and no cross‑language transfer was attempted.
+
+LESSON: Preserve a proven baseline (no style, temp 0.5, standard variant) unless concrete failure patterns emerge; unnecessary reasoning‑step inflation can degrade performance.
+LESSON: Apply targeted mutations only after diagnosing specific edge cases—blanket “increase_reasoning_steps” rarely yields gains and may hurt overall fitness.
+---
+# SOURCE_REPORT:18122026_16-04-09.json
+
+
+---
+---
+[MEMORY ENTRY - 2026-10-20 12:45:00]
+Problem: Problem ID 999 | Result: UNSOLVED | Best Fitness: 0.8400
+
+The only genome that achieved any score used the default “standard” variant with no prompt style and a temperature of 0.5. Across three generations it consistently passed all four test cases, yielding the peak fitness of 0.84. No mutations were applied to this line, indicating that the baseline configuration is already near‑optimal for the reachable test set.
+
+A second genome kept the same parameters but performed slightly worse (≈0.68 fitness) and likewise required no mutations. The third genome repeatedly crashed; the system applied a ‘fix_crash’ mutation each generation, but the crash persisted and fitness remained 0.0. The mutation did not alter the variant, style, or temperature, so it failed to address the underlying runtime error.
+
+No alternative styles, temperature tweaks, or variant swaps were explored, so the search space remained narrow. The crash‑fix attempt illustrates that superficial mutation tags without substantive code changes are ineffective.
+
+There were no cross‑language transfers in this run.
+
+LESSON: Preserve a proven baseline (standard variant, temp 0.5) as a control; only mutate when you can introduce substantive logic changes, not just flag tags.
+LESSON: When a genome crashes, inject concrete code‑level fixes (e.g., guard statements, input validation) rather than generic “fix_crash” labels, and diversify parameters (style, temperature) to escape local minima.
+---
+# SOURCE_REPORT:20102026_18-45-52.json
+

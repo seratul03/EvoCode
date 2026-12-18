@@ -84,9 +84,9 @@ class Watcher:
         self._consecutive_failures: dict[str, int] = {}
 
     def _load_recent_reports(self) -> list[dict]:
-        """Load and sort the most recent N reports chronologically."""
+        """Load and sort the most recent N reports chronologically by mtime."""
         pattern = os.path.join(self.reports_dir, "*.json")
-        files = sorted(glob.glob(pattern))
+        files = sorted(glob.glob(pattern), key=lambda p: (os.path.getmtime(p), p))
         files = files[-self.window:]
 
         reports = []
@@ -101,7 +101,8 @@ class Watcher:
     def _compute_success_rate(self, reports: list[dict]) -> float:
         """
         Computes problem-level success rate.
-        A problem is 'solved' if ANY genome achieves perfect correctness in ANY generation.
+        If `final_evaluation` is present, requires all hidden tests to pass.
+        Otherwise a problem is 'solved' if ANY genome achieves perfect correctness in ANY generation.
         """
         total = 0
         solved = 0
@@ -109,6 +110,12 @@ class Watcher:
         for report in reports:
             for problem in report.get("problems_evaluated", []):
                 total += 1
+                fe = problem.get("final_evaluation")
+                if isinstance(fe, dict) and fe.get("total_tests", 0) > 0:
+                    if fe.get("passed_tests", 0) == fe.get("total_tests", 0):
+                        solved += 1
+                    continue
+
                 for gen in problem.get("generations", []):
                     for evaluation in gen.get("evaluations", []):
                         tr = evaluation.get("test_results", {})
@@ -125,19 +132,19 @@ class Watcher:
             return 1.0
         return solved / total
 
-    def check(self, target_agent: Optional[str] = None) -> Optional[UpgradeTrigger]:
+    def check(self, target_agent: Optional[str] = None, force: bool = False) -> Optional[UpgradeTrigger]:
         """
         Run a health check. Returns an UpgradeTrigger if performance is below
-        threshold, or None if everything is fine.
+        threshold (or if `force=True`), or None if everything is fine.
 
         Also returns None if the agent has already failed max_failures consecutive
         upgrade attempts (to avoid infinite loops — requires human intervention).
         """
         reports = self._load_recent_reports()
-        if not reports:
+        if not reports and not force:
             return None
 
-        rate = self._compute_success_rate(reports)
+        rate = self._compute_success_rate(reports) if reports else 1.0
         print(f"[Watcher] Rolling success rate (last {len(reports)} reports): {rate:.1%}")
 
         candidates = [target_agent] if target_agent else UPGRADEABLE_AGENTS
@@ -152,13 +159,14 @@ class Watcher:
                 )
                 return None
 
-            if rate < self.threshold:
+            if force or rate < self.threshold:
                 agent_name = agent_file.replace(".py", "")
                 full_path = os.path.join("src", "agents", agent_file)
                 target_method = AGENT_TARGET_METHODS.get(agent_file, "_build_system_prompt")
 
+                reason = "FORCED META-EVOLUTION" if force and rate >= self.threshold else f"SUCCESS RATE {rate:.1%} < THRESHOLD {self.threshold:.1%}"
                 print(
-                    f"[Watcher] SUCCESS RATE {rate:.1%} < THRESHOLD {self.threshold:.1%}. "
+                    f"[Watcher] {reason}. "
                     f"Triggering upgrade for: {full_path} (target_method: {target_method})"
                 )
                 return UpgradeTrigger(
