@@ -8,6 +8,7 @@
     <img src="https://img.shields.io/badge/Languages-Python%20%7C%20Java%20%7C%20C%2B%2B-orange" alt="Polyglot" />
     <img src="https://img.shields.io/badge/Sandbox-Docker%20Isolated-2496ED?logo=docker&logoColor=white" alt="Docker Sandbox" />
     <img src="https://img.shields.io/badge/Tests-107%2F107%20Passing-2ea44f" alt="107 Tests Passing" />
+    <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0" />
   </p>
 </div>
 
@@ -77,7 +78,7 @@ flowchart TD
     J --> E
 ```
 
-For deeper algorithmic and architectural specifications, see [`algorithm.md`](algorithm.md) and [`architecture.md`](architecture.md).
+For deeper algorithmic, architectural, and workflow specifications, see [`algorithm.md`](algorithm.md), [`architecture.md`](architecture.md), and [`workflow.md`](workflow.md).
 
 ---
 
@@ -242,11 +243,13 @@ EvoCode/
 ├── requirements.txt                 # Python dependencies
 ├── pytest.ini                       # Pytest configuration
 ├── benchmark_suite.json             # 100-problem polyglot benchmark dataset
+├── LICENSE                          # Apache License 2.0 (Copyright 2026 Sayed Seratul Mustakim)
 ├── run_autonomous.py                # Main autonomous training & meta-evolution CLI
 ├── chat.py                          # Interactive terminal problem-solving CLI
 ├── evaluate_research.py             # 5-condition ablation evaluation harness
-├── algorithm.md                     # EvoGenesis algorithm specification
-├── architecture.md                  # Detailed architecture design doc
+├── algorithm.md                     # EvoGenesis algorithm & mathematical specification
+├── architecture.md                  # Detailed system architecture design doc
+├── workflow.md                      # Step-by-step operational workflow specification
 ├── src/
 │   ├── evoflow.py                   # EvoFlowOrchestrator (core generational loop & reporting)
 │   ├── client.py                    # 3-Tier LLM Fallback Client (Groq -> Ollama -> OpenRouter)
@@ -336,4 +339,22 @@ EvoCode/
 <a id="license"></a>
 ## 📄 License
 
-This project was developed for academic research and final-year engineering evaluation. Specify your chosen open-source license (e.g., MIT License) in a `LICENSE` file before public distribution.
+Copyright 2026 **Sayed Seratul Mustakim**
+
+Licensed under the **Apache License, Version 2.0** (the "License"); you may not use this project except in compliance with the License. See the [`LICENSE`](LICENSE) file in this repository or visit http://www.apache.org/licenses/LICENSE-2.0 for the full license text and conditions.
+
+```text
+Copyright 2026 Sayed Seratul Mustakim
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
