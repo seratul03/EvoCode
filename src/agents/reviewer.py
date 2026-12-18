@@ -53,44 +53,87 @@ class ReviewerAgent:
         self.client = client
 
     async def review(
-        self,
-        code: str,
-        problem: dict,
-        language: str,
-        genome: AgentGenome,
-    ) -> dict:
-        """
-        Statically review *code* for *problem*.
+                self,
+                code: str,
+                problem: dict,
+                language: str,
+                genome: AgentGenome,
+            ) -> dict:
+                """
+                Statically review *code* for *problem*.
 
-        Returns:
-            {
-                "revised_code": str | None,   # None means no change needed
-                "issues":       list[str],     # list of issues found (may be empty)
-            }
-        """
-        # Skip review on obviously broken code — sandbox crash path handles it
-        if language == "Python" and not self._is_parseable(code):
-            return {"revised_code": None, "issues": ["Syntax error — skipping review"]}
+                Returns:
+                    {
+                        "revised_code": str | None,   # None means no change needed
+                        "issues":       list[str],     # list of issues found (may be empty)
+                    }
+                """
+                # Guard against overly large inputs that can cause timeouts or token overflows
+                if len(code) > 4000:
+                    return {
+                        "revised_code": None,
+                        "issues": ["Code exceeds size limit for static review – skipping."],
+                    }
 
-        verification = getattr(genome, "verification", None)
-        depth = getattr(verification, "failure_diagnosis_strategy", "logical_trace") if verification else "logical_trace"
-        user_prompt = self._build_prompt(code, problem, language, depth)
+                # Skip review on obviously broken Python code — sandbox crash path handles it
+                if language == "Python" and not self._is_parseable(code):
+                    return {"revised_code": None, "issues": ["Syntax error – skipping review"]}
 
-        try:
-            response = await self.client.create_completion(
-                messages=[
-                    {"role": "system", "content": self.SYSTEM_PROMPT},
-                    {"role": "user",   "content": user_prompt},
-                ],
-                temperature=0.0,
-                max_tokens=1024,
-            )
-            raw = response.get("content", "").strip()
-            return self._parse_response(raw, language)
+                verification = getattr(genome, "verification", None)
+                depth = (
+                    getattr(verification, "failure_diagnosis_strategy", "logical_trace")
+                    if verification
+                    else "logical_trace"
+                )
+                base_prompt = self._build_prompt(code, problem, language, depth)
 
-        except Exception as e:
-            print(f"      [Reviewer] Review call failed ({e}). Passing code through unchanged.")
-            return {"revised_code": None, "issues": []}
+                # Language‑specific safety checks for Java and C++ to improve edge‑case handling
+                extra_instructions = ""
+                if language in ("Java", "C++"):
+                    extra_instructions = (
+                        "\nAdditionally, ensure that the review explicitly checks for:\n"
+                        "- Null pointer dereferences and proper null/empty guards.\n"
+                        "- Correct type usage and casting issues.\n"
+                        "- Resource management (e.g., closing streams, deleting allocated memory).\n"
+                        "- Bounds checking for arrays and collections.\n"
+                        "- Avoidance of undefined behavior and potential crashes.\n"
+                        "Provide concrete suggestions or code patches for any violations found."
+                    )
+
+                # Enforce a strict JSON response format to simplify parsing and avoid ambiguous output
+                response_format = (
+                    "Respond strictly in JSON with the following schema (no extra text):\n"
+                    "{\n"
+                    "  \"revised_code\": <string|null>,\n"
+                    "  \"issues\": [<string>, ...]\n"
+                    "}\n"
+                )
+
+                # Assemble the final user prompt
+                sections = [response_format]
+                if extra_instructions:
+                    sections.append(extra_instructions)
+                sections.append(base_prompt)
+                user_prompt = "\n---\n".join(sections)
+
+                try:
+                    response = await self.client.create_completion(
+                        messages=[
+                            {"role": "system", "content": self.SYSTEM_PROMPT},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        temperature=0.0,
+                        max_tokens=1024,
+                    )
+                    raw = response.get("content", "").strip()
+                    if not raw:
+                        # Empty response – treat as no changes needed
+                        return {"revised_code": None, "issues": []}
+                    return self._parse_response(raw, language)
+
+                except Exception as e:
+                    print(f"      [Reviewer] Review call failed ({e}). Passing code through unchanged.")
+                    return {"revised_code": None, "issues": []}
 
     # ------------------------------------------------------------------
     # Private helpers

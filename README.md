@@ -1,71 +1,151 @@
 <div align="center">
   <h1>🧬 EvoCode</h1>
-  <p><strong>A Recursive Evolutionary AI Engine for Code Generation & Self-Improvement</strong></p>
-  <p>Multi-agent, multi-language, sandbox-secured code generation powered by genetic algorithms and meta-evolution.</p>
+  <p><strong>A Recursive Evolutionary AI Engine for Autonomous Polyglot Code Generation &amp; Self-Improvement</strong></p>
+  <p>Multi-agent, multi-language, Docker-sandboxed code generation powered by the <strong>EvoGenesis</strong> genetic algorithm, TF-IDF vector memory, and recursive Meta-Evolution.</p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
+    <img src="https://img.shields.io/badge/Languages-Python%20%7C%20Java%20%7C%20C%2B%2B-orange" alt="Polyglot" />
+    <img src="https://img.shields.io/badge/Sandbox-Docker%20Isolated-2496ED?logo=docker&logoColor=white" alt="Docker Sandbox" />
+    <img src="https://img.shields.io/badge/Tests-107%2F107%20Passing-2ea44f" alt="107 Tests Passing" />
+  </p>
 </div>
 
 ---
 
 ## 📑 Table of Contents
-1. [Introduction](#-introduction)
-2. [Key Features](#-key-features)
-3. [System Requirements](#-system-requirements)
-4. [Installation & Setup](#-installation--setup)
-5. [Usage Instructions](#-usage-instructions)
-    - [Autonomous Mode](#autonomous-mode)
-    - [Interactive Chat Mode](#interactive-chat-mode)
-6. [Project Structure](#-project-structure)
-7. [System Architecture Overview](#-system-architecture-overview)
-8. [Evolutionary Agents & Pipeline](#-evolutionary-agents--pipeline)
-9. [Meta-Evolution (Recursive Self-Improvement)](#-meta-evolution-recursive-self-improvement)
-10. [Configuration (Environment Variables)](#-configuration)
-11. [Troubleshooting & Logs](#-troubleshooting--logs)
-12. [License](#-license)
+
+1. [Introduction](#introduction)
+2. [Key Features](#key-features)
+3. [System Architecture](#system-architecture)
+4. [Evolutionary Agents & Pipeline](#evolutionary-agents--pipeline)
+5. [Meta-Evolution (Recursive Self-Improvement)](#meta-evolution-recursive-self-improvement)
+6. [Benchmark Results & Verification](#benchmark-results--verification)
+7. [System Requirements](#system-requirements)
+8. [Installation & Setup](#installation--setup)
+9. [Usage Instructions](#usage-instructions)
+10. [Project Structure](#project-structure)
+11. [Configuration (Environment Variables)](#configuration-environment-variables)
+12. [Troubleshooting & Logs](#troubleshooting--logs)
+13. [License](#license)
 
 ---
 
+<a id="introduction"></a>
 ## 🚀 Introduction
 
-**EvoCode** is an advanced AI code generation system that moves beyond simple zero-shot prompting. By employing a **co-evolutionary multi-agent algorithm (EvoGenesis)**, EvoCode generates, tests, critiques, and mutates code solutions across multiple programming languages (Python, Java, C++) simultaneously.
+**EvoCode** moves software generation beyond stateless, single-shot LLM prompting. Powered by the **EvoGenesis** co-evolutionary multi-agent algorithm, EvoCode evolves candidate solutions simultaneously across **Python**, **Java**, and **C++** inside a verified feedback loop:
 
-Instead of relying on a single LLM call to get it right, EvoCode simulates a Darwinian process:
-- A **population of specialized agents** plans, writes, and reviews code.
-- A **secure Docker Sandbox** executes the code against test cases to evaluate fitness (Correctness, AST Complexity, Time/Memory).
-- A **Feedback Loop** allows the algorithm to learn over time by synthesizing memory from past runs.
-- **Meta-Evolution:** The system actively monitors its own source code's success rate and can dynamically rewrite, test, and upgrade itself.
-
-EvoCode is an engine for discovery, designed to solve complex programming puzzles autonomously.
+1. A **specialized agency pipeline** designs, implements, statically reviews, debugs, and refactors candidate solutions.
+2. A **network-isolated Docker sandbox** (`evocode-sandbox`) compiles and executes candidates against real and ephemeral test suites, capturing exact runtime (`ms`), peak memory (`KB`), and crash traces.
+3. A **multiplicative fitness scorer** grades candidates on correctness, speed, memory efficiency, cyclomatic complexity, and defensive robustness.
+4. **Diagnosis-driven mutation & cross-language crossover** breed stronger solutions over generations, while **TF-IDF vector memory** reuses distilled lessons from past runs.
+5. **Recursive Meta-Evolution** monitors agent performance, rewrites underperforming agent methods using AST-scoped patching, verifies safety via a non-LLM static `Referee`, and benchmarks challengers in subprocess duels (`MetaArena`) before atomically upgrading `src/agents/*.py`.
 
 ---
 
+<a id="key-features"></a>
 ## ✨ Key Features
 
-- 🌐 **Polyglot Code Generation & Complexity:** Natively generates, tests, and evaluates Python, Java, and C++ code within the same population. Features polyglot cyclomatic complexity calculation using `lizard` with lexical AST branch fallbacks.
-- 🛡️ **Secure Docker Sandboxing:** AI-generated code is executed in an isolated, network-disabled Docker container (`evocode-sandbox`). Every candidate runs in a dedicated ephemeral workspace to prevent state leakage.
-- 🧠 **Multi-Agent Pipeline (Agency Layer):** Distributes cognitive load across dedicated personas: `ArchitectAgent` (high-level algorithmic plan), `GeneratorAgent` (code generation), `ReviewerAgent` (pre-execution critique), `BugFixerAgent` (stack-trace debugging), and `OptimizerAgent` (post-correctness complexity refactoring).
-- 📚 **Semantic Vector Memory Retrieval:** Vector search powered by TF-IDF unigram+bigram representations and cosine similarity over historical memory passages, with experience prioritization for `"balanced"`, `"successes"`, and `"failures"`.
-- 🧬 **Generalized Meta-Evolution:** The system actively monitors all its agents (`generator.py`, `architect.py`, `reviewer.py`, `optimizer.py`, `bugfixer.py`, `template.py`). When performance degrades below threshold, it dynamically extracts underperforming methods, proposes patches, verifies safety via static referee gates, and validates them in Fast Duels scored by normalized multi-factor duel fitness.
-- 🧪 **Scientific Benchmarking:** Evaluate performance using built-in 100-problem datasets, reproducible random seeds, and population diversity tracking (fitness variance/mean).
-- 📊 **Baseline Comparisons:** Built-in flags to compare EvoCode against standard LLM paradigms (Single-Shot, Iterative, and Static Population).
-- 🔄 **3-Tier LLM Fallback Chain:** Robust API handling that tries Ollama (Local LLM, Tier 1), falls back to Groq Cloud (rotating keys, Tier 2), and ultimately OpenRouter (Tier 3).
-- ✅ **Comprehensive Test Suite:** 107/107 automated unit and integration tests passing across 20 development phases.
+- 🌐 **Polyglot Co-Evolution (`Python`, `Java`, `C++`):** Runs all three languages concurrently in a single population, sharing winning algorithmic strategies across language boundaries via genetic crossover.
+- 🛡️ **Hermetic Docker Sandboxing:** Executes untrusted code inside ephemeral `--network none`, `--memory 256m`, `--cpus 0.5`, non-root `evocode-sandbox` containers with injected language-specific test harnesses.
+- 🧠 **Multi-Agent Agency Pipeline:** Splits cognitive load across `TemplateAgent`, `ArchitectAgent`, `GeneratorAgent`, `ReviewerAgent`, `TesterAgent`, `EvoFixerAgent`, `OptimizerAgent`, `CodeValidatorAgent`, `CriticAgent`, and `MutatorAgent`.
+- 📚 **Semantic Vector Memory:** Distills execution logs into structured `LESSON:` passages in `memory/agent_memory.txt` and retrieves relevant past runs via TF-IDF unigram+bigram cosine similarity (`balanced`, `successes`, and `failures` prioritization, with pure-Python fallback).
+- 🤖 **Generalized Recursive Meta-Evolution:** Monitors `generator.py`, `architect.py`, `reviewer.py`, `optimizer.py`, `bugfixer.py`, and `template.py`, safely proposing, reviewing, static-checking, and benchmarking source-code upgrades.
+- 🔄 **3-Tier LLM Fallback Chain:** Routes completions through **Groq Cloud (Tier 1, round-robin rotating keys)** → **Ollama Local (Tier 2)** → **OpenRouter (Tier 3)** with token-bucket rate limiting, `tenacity` retries, and call budget enforcement.
+- 📊 **Research & Ablation Harness:** Includes a 100-problem benchmark (`benchmark_suite.json`), reproducible `--seed`, baseline modes (`single-shot`, `iterative`, `static-pop`), and component ablation flags (`evaluate_research.py`).
+- ✅ **Automated Test Suite:** **107/107** unit and integration tests passing across Phases 2–20 (`pytest tests/`).
 
 ---
 
+<a id="system-architecture"></a>
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    A["Entry Points: run_autonomous.py | chat.py | evaluate_research.py"] --> B["EvoFlowOrchestrator (src/evoflow.py)"]
+    B --> C["Agency Layer (src/agents/)\nTemplate -> Architect -> Generator -> Reviewer\n-> Tester -> BugFixer -> Optimizer"]
+    B --> D["Evolutionary Engine (src/orchestration/)\nEvoEvaluator | EvoBreeder | MetaEvolutionRunner"]
+    B --> E["Meta-Evolution (src/meta_evolution/)\nWatcher -> CloneBuilder -> SourceJudge\n-> Referee -> MetaArena"]
+    C --> F["Docker Sandbox (src/sandbox.py)\nPython | Java | C++"]
+    D --> F
+    E --> G["Upgraded Agent Source\nsrc/agents/*.py"]
+    F --> H["FitnessScorer\nCorrectness x Quality"]
+    H --> I["Memory & Telemetry\nagent_memory.txt | structured_reports/ | evocode.db"]
+    I --> C
+    J["EvoClient (src/client.py)\nGroq (Tier 1) -> Ollama (Tier 2) -> OpenRouter (Tier 3)"] --> C
+    J --> E
+```
+
+For deeper algorithmic and architectural specifications, see [`algorithm.md`](algorithm.md) and [`architecture.md`](architecture.md).
+
+---
+
+<a id="evolutionary-agents--pipeline"></a>
+## 🧬 Evolutionary Agents & Pipeline
+
+Within each generation, [`EvoEvaluator`](src/orchestration/evaluator.py) runs candidates concurrently (`asyncio.gather`) through the following stages:
+
+1. **`TemplateAgent`** — Produces clean language-specific function/class skeletons (`Python`, `Java`, `C++`) so generators preserve exact signatures.
+2. **`ArchitectAgent`** — Produces a concise algorithmic blueprint (data structures, target complexity, edge cases) guided by `AgentGenome` strategy genes.
+3. **`GeneratorAgent`** — Synthesizes code using the template, architect plan, genome parameters, retrieved historical memory, and any reflection/crossover instructions.
+4. **`ReviewerAgent`** — Performs static pre-execution inspection for off-by-one errors, wrong return types, and unhandled edge cases before sandbox execution.
+5. **`TesterAgent` & `PropertyTester`** — Guards against hardcoded/cheating outputs and augments the 80% base test split with ephemeral property-based test cases.
+6. **`Sandbox` (Docker Execution)** — Injects a language-specific telemetry harness and runs the candidate in an isolated container.
+7. **`EvoFixerAgent` (BugFixer)** — Triggered *only* on runtime/compile crashes; reads the exact deduplicated crash trace and applies a surgical patch (kept only if test passes improve).
+8. **`OptimizerAgent`** — Triggered *only* when 100% of tests pass; refactors for complexity and idiomatic style, re-validating against the sandbox before accepting.
+9. **`FitnessScorer`** — Evaluates candidate quality using a multiplicative correctness gate:
+   $$\text{Fitness} = \text{Correctness Rate} \times \left(0.30 \cdot \text{Runtime} + 0.20 \cdot \text{Memory} + 0.20 \cdot \text{Efficiency} + 0.20 \cdot \text{Complexity} + 0.10 \cdot \text{Robustness}\right)$$
+   *(Zero passed tests strictly yields `0.0` fitness; polyglot complexity uses `radon`/`lizard` with a lexical branch fallback.)*
+10. **`EvoBreeder` & `MutatorAgent`** — Preserves top elites, generates targeted mutations driven by `CriticAgent` failure diagnoses, injects cross-language crossover instructions from winning solutions, and validates mutations via `CanaryPipeline`.
+
+---
+
+<a id="meta-evolution-recursive-self-improvement"></a>
+## 🤖 Meta-Evolution (Recursive Self-Improvement)
+
+EvoCode monitors its own agent codebase and evolves underperforming Python source files through a 5-stage safety-gated loop:
+
+- **`Watcher`** ([`src/meta_evolution/watcher.py`](src/meta_evolution/watcher.py)): Chronologically scans recent `structured_reports/*.json` runs (accounting for `final_evaluation` when present). Emits an `UpgradeTrigger` if rolling success drops below `50%` (or when `--force-meta-evolution` is passed), halting after `3` consecutive failed upgrade attempts.
+- **`CloneBuilder`** ([`src/meta_evolution/clone_builder.py`](src/meta_evolution/clone_builder.py)): Uses Python `ast` to extract a single target method (`_build_system_prompt`, `plan`, `review`, `optimize`, `fix`, `generate`), spawns 2 parallel LLM Architects to propose patches, preserves indentation, and validates syntax.
+- **`SourceJudge`** ([`src/meta_evolution/source_judge.py`](src/meta_evolution/source_judge.py)): Spawns 2 LLM judges to review both proposals against the original file and vote on the superior patch.
+- **`Referee`** ([`src/meta_evolution/referee.py`](src/meta_evolution/referee.py)): Hardcoded, **non-LLM** static safety gate that verifies AST syntax, enforces an explicit top-level import whitelist (`ALLOWED_TOP_LEVEL_IMPORTS`), restricts file writes to `src/agents/` and `staging/`, and blocks references to locked system files (`system_guard.py`, `sandbox.py`, `evoflow.py`, `arena.py`).
+- **`MetaArena`** ([`src/meta_evolution/meta_arena.py`](src/meta_evolution/meta_arena.py)): Runs isolated subprocess Fast Duels (`Original` vs. `Challenger`) on `benchmark_suite.json` and ranks candidates by normalized duel fitness:
+  $$\text{Score} = \text{clamp}_{[0, 1]}\left(0.45 \cdot \text{Mean Fitness} + 0.35 \cdot \text{Max Fitness} + 0.20 \cdot \text{Correctness Rate} - 0.10 \cdot \text{Crash Rate}\right)$$
+  Winning challengers atomically replace the target agent file in `src/agents/`; ties or regressions automatically restore the original.
+
+---
+
+<a id="benchmark-results--verification"></a>
+## 📊 Benchmark Results & Verification
+
+Aggregate telemetry computed directly across all **76 completed JSON runs** in [`structured_reports/`](structured_reports/) (**401 generations**, **1,200 candidate evaluations**):
+
+| Metric | Value | Details |
+|---|---|---|
+| **Completed Runs** | **76** | `75` evolve mode, `1` baseline (`1,200` total candidate evaluations) |
+| **Solved / Unsolved Runs** | **47 / 29** | `61.84%` problem solve rate (`final_evaluation` / winning candidate) |
+| **Best Candidate Test Accuracy** | **82.38%** | `332 / 403` winning/`final_evaluation` tests (`50.90%` micro across `3,436 / 6,751` total evals) |
+| **Highest Recorded Fitness** | **0.9500** | Multi-gen runs (`n=27`) improved pop mean by `+16.60%` (`0.3455` → `0.4028`) |
+| **Live Meta-Evolution Duel** | **Promoted** | `src/agents/reviewer.py` evolved via `MetaArena` (`0.8367` vs `0.8351` normalized score) |
+| **Automated Test Suite** | **107 / 107** | All unit & integration tests passing (`pytest tests/ -q`) |
+
+---
+
+<a id="system-requirements"></a>
 ## 💻 System Requirements
 
-To run EvoCode, your system must meet the following prerequisites:
-
-1. **Operating System:** Windows 10/11, macOS, or Linux.
-2. **Python:** Version 3.10 or higher.
-3. **Docker Engine:** Docker Desktop (Windows/Mac) or Docker Daemon (Linux) MUST be installed and running.
-4. **API Keys:**
-   - Groq API Key (Primary LLM provider, extremely fast).
-   - OpenRouter API Key (Optional, used as a cloud fallback).
-5. **Local LLM (Optional but Recommended):** Ollama installed with a running model.
+1. **OS:** Windows 10/11, macOS, or Linux.
+2. **Python:** Version 3.10 or higher (tested on Python 3.12 / 3.13).
+3. **Docker Engine:** Docker Desktop (Windows/macOS) or Docker Daemon (Linux) **must be running** for sandbox execution.
+4. **LLM Providers:**
+   - **Groq API Key(s)** (Tier 1 primary — supports multiple comma-separated keys for automatic 429 rotation).
+   - **Ollama** (Tier 2 local fallback — e.g., `qwen2.5-coder:7b` or `llama3`).
+   - **OpenRouter API Key** (Tier 3 cloud safety net).
 
 ---
 
+<a id="installation--setup"></a>
 ## 🛠️ Installation & Setup
 
 ### 1. Clone the Repository
@@ -74,155 +154,186 @@ git clone https://github.com/your-username/EvoCode.git
 cd EvoCode
 ```
 
-### 2. Create a Virtual Environment
+### 2. Create & Activate a Virtual Environment
 ```bash
 python -m venv evo_env
 ```
-Activate the environment:
-- **Windows:** `evo_env\Scripts\activate`
-- **macOS/Linux:** `source evo_env/bin/activate`
+- **Windows (PowerShell):** `evo_env\Scripts\activate`
+- **macOS / Linux:** `source evo_env/bin/activate`
 
 ### 3. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Setup the Docker Sandbox
-Build the image using the provided Dockerfile:
+### 4. Build the Docker Sandbox Image
 ```bash
 docker build -t evocode-sandbox -f Dockerfile.sandbox .
 ```
 
 ### 5. Configure Environment Variables
-Copy the sample environment file and insert your API keys:
 ```bash
 cp .env.example .env
 ```
+Edit `.env` with your Groq, Ollama, and/or OpenRouter credentials. Note that regardless of comment labels in `.env.example`, `EvoClient` routes calls in order: **Groq (Tier 1)** → **Ollama Local (Tier 2)** → **OpenRouter (Tier 3)**.
 
 ---
 
+<a id="usage-instructions"></a>
 ## 🎮 Usage Instructions
 
-### Autonomous Mode
-The primary way to use EvoCode is to let it run autonomously across a series of generated problems, synthesize memory, and trigger meta-evolution.
-
+### Autonomous Pipeline (`run_autonomous.py`)
+Run on the built-in 100-problem benchmark or let EvoCode generate problems autonomously:
 ```bash
 python run_autonomous.py --runs 5 --gens 3 --dataset benchmark_suite.json
 ```
-You can test the performance of the system against standard LLM approaches using the baseline flag:
+
+**Trigger / Force Live Meta-Evolution:**
 ```bash
-python run_autonomous.py --dataset test_dummy2.json --baseline single-shot
-# Options: single-shot, iterative, static-pop, none
-```
-You can enforce strict reproducibility for experiments:
-```bash
-python run_autonomous.py --dataset test_dummy2.json --seed 42
-```
-You can disable specific features for ablation studies or isolated runs:
-```bash
-python run_autonomous.py --disable-memory --disable-critic --disable-mutation --skip-meta-evolution
+# Run problems, synthesize memory, and upgrade a specific agent if warranted (or forced)
+python run_autonomous.py --memory-only --force-meta-evolution --meta-target generator.py
+python run_autonomous.py --runs 3 --gens 2 --dataset benchmark_suite.json --force-meta-evolution --meta-target reviewer.py
 ```
 
-### Interactive Chat Mode
-For on-the-fly problem solving:
+**Baselines, Reproducibility & Ablation Flags:**
+```bash
+# Compare against standard LLM baselines (single-shot | iterative | static-pop | none)
+python run_autonomous.py --dataset benchmark_suite.json --runs 10 --baseline single-shot --seed 42
+
+# Custom population size & component ablation flags
+python run_autonomous.py --runs 5 --gens 3 --pop-size 3 \
+  --disable-memory --disable-critic --disable-mutation \
+  --disable-architect --disable-reviewer --disable-optimizer \
+  --disable-collaboration --disable-property-testing --skip-meta-evolution
+
+# Synthesize memory from existing structured_reports/ without running Docker
+python run_autonomous.py --memory-only
+```
+
+### Interactive Chat Mode (`chat.py`)
+Solve custom programming questions interactively via `ProblemParserAgent` + 3-round polyglot evolution:
 ```bash
 python chat.py
 ```
 
-### Running the Test Suite
-Run the full 107-test suite to verify the entire system:
+### Research Ablation Harness (`evaluate_research.py`)
+Run all 5 systematic ablation conditions and aggregate metrics:
 ```bash
-pytest tests/
+python evaluate_research.py            # Full 5-condition evaluation
+python evaluate_research.py --dry-run  # Fast 1-problem sanity check
 ```
-Or test specific phases:
+
+### Automated Test Suite (`pytest`)
 ```bash
-pytest tests/test_phase19_agency_layer.py -v       # Agency Layer
-pytest tests/test_phase20_polyglot_and_meta.py -v   # Polyglot AST, Vector Memory, Meta-Evolution
+pytest tests/ -v
+pytest tests/test_phase19_agency_layer.py -v
+pytest tests/test_phase20_polyglot_and_meta.py -v
 ```
 
 ---
 
+<a id="project-structure"></a>
 ## 📁 Project Structure
 
 ```text
 EvoCode/
-├── .env                    # Environment variables (API keys, config)
-├── Dockerfile.sandbox      # Dockerfile for the secure execution environment
-├── run_autonomous.py       # Main autonomous runner script
-├── chat.py                 # Interactive terminal UI entrypoint
-├── requirements.txt        # Python dependencies (lizard, scikit-learn, etc.)
-├── src/                    # Source code directory
-│   ├── agents/             # The Co-Evolutionary AI Agents
-│   │   ├── architect.py    # ArchitectAgent: Solution design & algorithmic planning
-│   │   ├── generator.py    # GeneratorAgent: Polyglot code generation with vector memory
-│   │   ├── reviewer.py     # ReviewerAgent: Pre-execution critique & flaw detection
-│   │   ├── optimizer.py    # OptimizerAgent: Post-correctness complexity refactoring
-│   │   ├── bugfixer.py     # BugFixerAgent: Stack-trace diagnosis & targeted patching
-│   │   ├── template.py     # TemplateAgent: Multi-language function scaffolding
-│   │   ├── evaluators.py   # Polyglot AST/Cyclomatic Complexity & Robustness Evaluators
-│   │   ├── memory_agent.py # MemoryHistorianAgent: Vector memory synthesis & retrieval
-│   │   └── mutator.py      # MutatorAgent: Targeted failure-driven genetic mutations
-│   ├── meta_evolution/     # Self-Improvement Engine
-│   │   ├── watcher.py      # Watcher: Multi-agent performance monitoring & triggers
-│   │   ├── clone_builder.py# CloneBuilder: Dynamic AST method extraction & rewriting
-│   │   ├── source_judge.py # SourceJudge: LLM committee voting on proposed patches
-│   │   ├── referee.py      # Referee: AST static safety verification gate
-│   │   └── meta_arena.py   # MetaArena: Subprocess Fast Duel with normalized fitness
-│   ├── orchestration/      # Evolutionary Orchestration Modules
-│   │   ├── evaluator.py    # EvoEvaluator: Population evaluation with agency pipeline
-│   │   ├── breeder.py      # EvoBreeder: Selection, crossover & genome breeding
-│   │   └── crossover.py    # Cross-language strategy translation
-│   ├── client.py           # 3-Tier Fallback LLM Client (Ollama -> Groq -> OpenRouter)
-│   ├── evoflow.py          # The Core Orchestrator for the evolutionary pipeline
-│   ├── fitness_scorer.py   # Multiplicative Fitness Scorer (Correctness × Quality)
-│   └── sandbox.py          # Docker execution and test harness injection
-├── config/                 # System configuration files
-├── memory/                 # Persistent distilled agent memory passages
-├── structured_reports/     # Generated JSON reports from EvoFlow runs
-└── tests/                  # Automated pytest test suites (Phases 1-20, 107 tests)
+├── .env.example                     # Environment configuration template
+├── Dockerfile.sandbox               # Python 3.12 + g++ + JDK + JSON libs (non-root sandbox_user)
+├── requirements.txt                 # Python dependencies
+├── pytest.ini                       # Pytest configuration
+├── benchmark_suite.json             # 100-problem polyglot benchmark dataset
+├── run_autonomous.py                # Main autonomous training & meta-evolution CLI
+├── chat.py                          # Interactive terminal problem-solving CLI
+├── evaluate_research.py             # 5-condition ablation evaluation harness
+├── algorithm.md                     # EvoGenesis algorithm specification
+├── architecture.md                  # Detailed architecture design doc
+├── src/
+│   ├── evoflow.py                   # EvoFlowOrchestrator (core generational loop & reporting)
+│   ├── client.py                    # 3-Tier LLM Fallback Client (Groq -> Ollama -> OpenRouter)
+│   ├── sandbox.py                   # Isolated Docker runner & Python/Java/C++ test harnesses
+│   ├── fitness_scorer.py            # Multiplicative fitness scorer (Correctness x Quality)
+│   ├── genome.py                    # Pydantic v2 multi-domain Agent/Critic/Mutator/Evaluator genomes
+│   ├── event_logger.py              # SQLite telemetry logger (results/evocode.db)
+│   ├── system_guard.py              # Snapshot, rollback & crash-quarantine guard
+│   ├── collaboration.py             # Cross-lineage conceptual crossover manager
+│   ├── property_tester.py           # Ephemeral property-based test case generator
+│   ├── test_augmentor.py            # Deterministic test-suite expansion
+│   ├── canary.py                    # Pre-promotion canary validation pipeline
+│   ├── candidate_verifier.py        # 5-stage deterministic candidate genome verifier
+│   ├── clone_manager.py             # Isolated candidate genome cloning & SHA-256 diffing
+│   ├── arena.py                     # Offline simulated ArenaReferee for genome clones
+│   ├── guarded_selection.py         # Regression-safe candidate selection gate
+│   ├── population.py                # Active population registry & culling
+│   ├── environment.py               # Adaptive environmental pressure profile
+│   ├── evolution_trigger.py         # Stagnation & category-weakness TriggerMonitor
+│   ├── memory_manager.py            # Immutable EvolutionEvent & lineage JSON store
+│   ├── budget_tracker.py            # Global LLM call budget tracker
+│   ├── rate_limiter.py              # Token-bucket RPM/TPM rate limiter
+│   ├── baselines.py                 # Baseline execution helpers
+│   ├── llm/                         # Provider implementations (groq, ollama, openrouter, base)
+│   ├── cloning/                     # Clone models and dotted-path diff utilities
+│   ├── orchestration/               # EvoEvaluator, EvoBreeder, MetaEvolutionRunner
+│   ├── agents/                      # Specialized agents
+│   │   ├── template.py              # TemplateAgent (polyglot scaffolds)
+│   │   ├── architect.py             # ArchitectAgent (algorithmic planning)
+│   │   ├── generator.py             # GeneratorAgent (polyglot code gen + memory injection)
+│   │   ├── reviewer.py              # ReviewerAgent (pre-execution static review)
+│   │   ├── bugfixer.py              # EvoFixerAgent (stack-trace surgical patching)
+│   │   ├── optimizer.py             # OptimizerAgent (post-correctness complexity refactoring)
+│   │   ├── tester.py                # TesterAgent (anti-cheating verification)
+│   │   ├── code_validator.py        # CodeValidatorAgent (post-sandbox correctness audit)
+│   │   ├── critic.py                # CriticAgent (rule-based failure classifier)
+│   │   ├── mutator.py               # MutatorAgent (hybrid LLM + rule-based genome mutation)
+│   │   ├── hypothesis_engine.py     # HypothesisEngine (evolution hypothesis formulation)
+│   │   ├── problem_parser.py        # ProblemParserAgent (NL query -> problem JSON)
+│   │   ├── evaluators.py            # Runtime, Memory, Efficiency, Complexity & Robustness scorers
+│   │   └── memory_agent.py          # MemoryHistorianAgent (lesson distillation & TF-IDF search)
+│   └── meta_evolution/              # Source-level self-improvement engine
+│       ├── watcher.py               # Chronological report monitor & UpgradeTrigger emitter
+│       ├── clone_builder.py         # AST method extraction & parallel Architect patching
+│       ├── source_judge.py          # 2-LLM committee voting on candidate patches
+│       ├── referee.py               # Hardcoded AST syntax, import whitelist & path safety gate
+│       └── meta_arena.py            # Subprocess Fast Duel & atomic agent promotion
+├── memory/                          # Distilled persistent lessons (agent_memory.txt)
+├── structured_reports/              # Timestamped JSON reports from EvoFlow runs
+├── results/                         # SQLite telemetry (evocode.db) & generated plots
+├── analysis/                        # Plotting scripts (fitness_curves, generalization_gap, etc.)
+└── tests/                           # 18 test suites across Phases 2–20 (107 passing tests)
 ```
 
 ---
 
-## 🏗️ System Architecture Overview
-Read the detailed [Algorithm Specification](algorithm.md) and [Architecture Design](architecture.md) for a deep dive into how the EvoGenesis algorithm powers EvoCode.
+<a id="configuration-environment-variables"></a>
+## ⚙️ Configuration (Environment Variables)
+
+| Variable | Tier / Role | Description | Example |
+|---|---|---|---|
+| `GROQ_API_KEYS` | Tier 1 (Primary) | Comma-separated Groq keys for automatic 429 key rotation (`GROQ_API_KEY` / `GROQ_API_KEY_1` also supported). | `gsk_xxx,gsk_yyy` |
+| `GROQ_MODEL` | Tier 1 (Primary) | Model ID used on Groq Cloud. | `openai/gpt-oss-120b` |
+| `GROQ_RPM` / `GROQ_TPM` | Tier 1 (Primary) | Rate-limiter thresholds (defaults: `30` RPM, `14400` TPM). | `30` / `14400` |
+| `OLLAMA_BASE_URL` | Tier 2 (Local Fallback) | OpenAI-compatible local Ollama endpoint. | `http://localhost:11434/v1` |
+| `OLLAMA_MODEL` | Tier 2 (Local Fallback) | Local Ollama model name (Tier 2 is disabled if unset). | `qwen2.5-coder:7b` |
+| `OPENROUTER_API_KEY` | Tier 3 (Cloud Fallback) | OpenRouter API key used if Groq and Ollama both fail. | `sk-or-v1-xxx` |
+| `OPENROUTER_MODEL` | Tier 3 (Cloud Fallback) | Model ID on OpenRouter (`OPENROUTER_RPM=10`, `OPENROUTER_TPM=0`). | `anthropic/claude-3.5-sonnet` |
+| `EVOCODE_REPORT_DIR` | General | Output directory for JSON run logs (default: `structured_reports`). | `structured_reports` |
+| `TOTAL_CALL_BUDGET` | General | Hard cap on total LLM API calls per client instance (default: `9999`). | `500` |
 
 ---
 
-## 🧬 Evolutionary Agents & Pipeline
+<a id="troubleshooting--logs"></a>
+## 🔧 Troubleshooting & Logs
 
-Instead of a monolithic prompt, EvoCode uses specialized collaborating agents structured into a coherent agency lifecycle:
-1. **TemplateAgent:** Generates clean polyglot function signatures and scaffolds for Python, Java, and C++.
-2. **ArchitectAgent:** Deconstructs the problem statement, time/space constraints, and produces a concrete algorithmic blueprint.
-3. **GeneratorAgent:** Translates the Architect's plan and relevant historical vector memory into complete executable source code.
-4. **ReviewerAgent:** Pre-execution verification that inspects candidate code for subtle logical errors, edge cases, off-by-one errors, or type mismatches.
-5. **Docker Sandbox Execution:** Executes candidates inside ephemeral, network-isolated containers against public and ephemeral tests.
-6. **BugFixerAgent:** Triggered *only* when sandbox execution encounters crashes, timeouts, or test failures. Reads the exact stack trace and applies targeted surgical patches.
-7. **OptimizerAgent:** Triggered *only* when candidate code passes all test cases. Refactors the solution for cyclomatic complexity, memory usage, and runtime efficiency without altering correctness.
-8. **Fitness Scorer:** Evaluates multi-dimensional fitness:
-   $$\text{Fitness} = \text{Correctness Rate} \times \left(0.30 \cdot \text{Runtime} + 0.20 \cdot \text{Memory} + 0.20 \cdot \text{Efficiency} + 0.20 \cdot \text{Complexity} + 0.10 \cdot \text{Robustness}\right)$$
-9. **Memory Historian:** Distills run reports into memory passages and indexes them for vector search.
+- **Docker Not Running:** Ensure Docker Desktop / Daemon is started and the `evocode-sandbox` image is built (`docker image inspect evocode-sandbox`). Until Docker is running, you can still run `python run_autonomous.py --memory-only` and `pytest tests/`.
+- **Groq `429 Too Many Requests`:** Add multiple comma-separated keys to `GROQ_API_KEYS` in `.env` so `GroqProvider` automatically rotates keys and falls back to Tier 2 (Ollama) if all keys saturate.
+- **Inspecting Run Artifacts:**
+  - **Run JSONs:** [`structured_reports/`](structured_reports/) contains per-problem generational evaluations, test telemetry, and fitness breakdowns.
+  - **SQLite Telemetry:** `results/evocode.db` records `llm_calls`, `test_results`, `fitness_scores`, `mutations`, `agent_genomes`, `critic_feedback`, `validation_results`, and `population_stats`.
+  - **Memory Store:** [`memory/agent_memory.txt`](memory/agent_memory.txt) stores human-readable lessons indexed by `# SOURCE_REPORT:` sentinels.
+  - **Meta-Evolution Staging:** Temporary patches are written to `src/meta_evolution/staging/` and automatically cleaned up after `MetaArena` duels.
 
 ---
 
-## 🤖 Meta-Evolution (Recursive Self-Improvement)
-EvoCode can rewrite its own Python source files when performance degrades:
-- **Watcher:** Monitors rolling success rates of any system agent (`generator`, `architect`, `reviewer`, `optimizer`, `bugfixer`, `template`). If the rate drops below 50%, an `UpgradeTrigger` is emitted.
-- **CloneBuilder:** Dynamically parses the target agent source with `ast`, extracts the target method (`plan`, `review`, `optimize`, `fix`, `_build_system_prompt`, `generate`), and generates two concurrent improved candidate patches.
-- **SourceJudge:** LLM committee selects the superior proposal.
-- **Referee:** Hard static safety gate (AST parsing) that blocks syntax errors, prohibited network imports (`requests`, `urllib`), and unauthorized filesystem access.
-- **MetaArena:** Fast Duel validation. The challenger runs against the original in an isolated subprocess on the benchmark suite. Candidates are ranked using normalized duel fitness:
-  $$\text{Score} = \text{clamp}_{[0, 1]}\left(0.45 \cdot \text{Mean Fitness} + 0.35 \cdot \text{Max Fitness} + 0.20 \cdot \text{Correctness Rate} - 0.10 \cdot \text{Crash Rate}\right)$$
-  If the challenger wins, it is atomically promoted to overwrite the original agent file; otherwise, the original survives and changes are cleanly rolled back.
+<a id="license"></a>
+## 📄 License
 
----
-
-## ⚙️ Configuration
-
-| Variable | Description | Example |
-|---|---|---|
-| `OLLAMA_BASE_URL` | Local endpoint for Ollama (Tier 1 primary). | `http://localhost:11434/v1` |
-| `OLLAMA_MODEL` | The local model name to use. | `llama3` |
-| `GROQ_API_KEYS` | Comma-separated list of Groq API keys (Tier 2). | `gsk_xxx,gsk_yyy` |
-| `GROQ_MODEL` | The LLM model to use on Groq. | `llama-3.1-70b-versatile` |
-| `OPENROUTER_API_KEY` | Tier 3 fallback cloud provider key. | `sk-or-v1-xxx` |
+This project was developed for academic research and final-year engineering evaluation. Specify your chosen open-source license (e.g., MIT License) in a `LICENSE` file before public distribution.
