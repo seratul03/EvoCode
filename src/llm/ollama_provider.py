@@ -19,9 +19,9 @@ class OllamaProvider(BaseProvider):
                 api_key="ollama",
                 base_url=self.base_url
             )
-            logger.info(f"[Tier 1] Ollama Local: initialized → {self.base_url}, model={self.model}")
+            logger.info(f"[Tier 2] Ollama Local: initialized → {self.base_url}, model={self.model}")
         else:
-            logger.warning("[Tier 1] Ollama: OLLAMA_MODEL not set, local primary disabled.")
+            logger.warning("[Tier 2] Ollama: OLLAMA_MODEL not set, local fallback disabled.")
 
     @property
     def is_enabled(self) -> bool:
@@ -38,7 +38,7 @@ class OllamaProvider(BaseProvider):
         if not self.client:
             raise RuntimeError("Ollama provider is not enabled.")
 
-        logger.info(f"Attempting completion → Tier 1: Ollama Local (model={self.model})")
+        logger.info(f"Attempting completion → Tier 2: Ollama Local (model={self.model})")
         response = await self.client.chat.completions.create(
             model=self.model,
             messages=messages,

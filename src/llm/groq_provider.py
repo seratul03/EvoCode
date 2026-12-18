@@ -43,9 +43,9 @@ class GroqProvider(BaseProvider):
                     base_url="https://api.groq.com/openai/v1"
                 )
                 self.clients.append(client)
-            logger.info(f"[Tier 2] Groq: {len(self.clients)} key(s) loaded, model={self.model}")
+            logger.info(f"[Tier 1] Groq: {len(self.clients)} key(s) loaded, model={self.model}")
         else:
-            logger.warning("[Tier 2] Groq: No valid API keys or model configured.")
+            logger.warning("[Tier 1] Groq: No valid API keys or model configured.")
             
         self.current_index = 0
 
@@ -78,7 +78,7 @@ class GroqProvider(BaseProvider):
                 client = self.clients[self.current_index]
                 name = f"groq_key_{self.current_index + 1}"
 
-                logger.info(f"Attempting completion → Tier 2: {name} (model={self.model})")
+                logger.info(f"Attempting completion → Tier 1: {name} (model={self.model})")
                 try:
                     async for attempt in AsyncRetrying(
                         stop=stop_after_attempt(3),

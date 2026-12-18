@@ -19,8 +19,8 @@ class EvoClient:
     """
     EvoClient handles calling LLM APIs asynchronously with a 3-tier fallback chain:
 
-        Tier 1: Ollama Local (unlimited, no rate limits, completely local primary)
-        Tier 2: Groq Cloud (rotating API keys — fast fallback)
+        Tier 1: Groq Cloud (rotating API keys — fast primary)
+        Tier 2: Ollama Local (unlimited, no rate limits, local fallback)
         Tier 3: OpenRouter Cloud (cloud safety net)
 
     Built-in features: rate-limiting, tenacity-based retries, round-robin key
@@ -34,8 +34,8 @@ class EvoClient:
         else:
             self.budget_tracker = budget_tracker
 
-        self.ollama = OllamaProvider(self.budget_tracker)
         self.groq = GroqProvider(self.budget_tracker)
+        self.ollama = OllamaProvider(self.budget_tracker)
         self.openrouter = OpenRouterProvider(self.budget_tracker)
 
     async def create_completion(
@@ -47,26 +47,13 @@ class EvoClient:
     ) -> Dict[str, Any]:
         """
         Creates a chat completion using the 3-tier fallback chain:
-            Ollama Local → Groq (rotating keys) → OpenRouter
+            Groq (rotating keys) → Ollama Local → OpenRouter
         """
         self.budget_tracker.check_budget()
 
         total_input_chars = sum(len(m.get("content", "")) for m in messages)
         estimated_tokens = int(total_input_chars / 4) + (max_tokens or 500)
         last_exception = None
-
-        if self.ollama.is_enabled:
-            try:
-                return await self.ollama.create_completion(
-                    messages=messages,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
-                    estimated_tokens=estimated_tokens,
-                    **kwargs
-                )
-            except Exception as e:
-                logger.warning(f"Ollama Local failed: {e}. Falling back to Tier 2 (Groq)...")
-                last_exception = e
 
         if self.groq.is_enabled:
             try:
@@ -78,7 +65,20 @@ class EvoClient:
                     **kwargs
                 )
             except Exception as e:
-                logger.warning(f"Groq failed: {e}. Falling back to Tier 3 (OpenRouter)...")
+                logger.warning(f"Groq failed: {e}. Falling back to Tier 2 (Ollama Local)...")
+                last_exception = e
+
+        if self.ollama.is_enabled:
+            try:
+                return await self.ollama.create_completion(
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    estimated_tokens=estimated_tokens,
+                    **kwargs
+                )
+            except Exception as e:
+                logger.warning(f"Ollama Local failed: {e}. Falling back to Tier 3 (OpenRouter)...")
                 last_exception = e
 
         if self.openrouter.is_enabled:
@@ -95,5 +95,5 @@ class EvoClient:
                 last_exception = e
 
         raise last_exception or RuntimeError(
-            "All API providers failed: Ollama Local, Groq (all keys), and OpenRouter."
+            "All API providers failed: Groq (all keys), Ollama Local, and OpenRouter."
         )
