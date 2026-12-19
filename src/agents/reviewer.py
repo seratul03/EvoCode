@@ -53,87 +53,106 @@ class ReviewerAgent:
         self.client = client
 
     async def review(
-                self,
-                code: str,
-                problem: dict,
-                language: str,
-                genome: AgentGenome,
-            ) -> dict:
-                """
-                Statically review *code* for *problem*.
+                    self,
+                    code: str,
+                    problem: dict,
+                    language: str,
+                    genome: AgentGenome,
+                ) -> dict:
+                    """
+                    Statically review *code* for *problem*.
 
-                Returns:
-                    {
-                        "revised_code": str | None,   # None means no change needed
-                        "issues":       list[str],     # list of issues found (may be empty)
-                    }
-                """
-                # Guard against overly large inputs that can cause timeouts or token overflows
-                if len(code) > 4000:
-                    return {
-                        "revised_code": None,
-                        "issues": ["Code exceeds size limit for static review – skipping."],
-                    }
+                    Returns:
+                        {
+                            "revised_code": str | None,   # None means no change needed
+                            "issues":       list[str],     # list of issues found (may be empty)
+                        }
+                    """
+                    # Guard against overly large inputs that can cause timeouts or token overflows
+                    if len(code) > 4000:
+                        return {
+                            "revised_code": None,
+                            "issues": ["Code exceeds size limit for static review – skipping."],
+                        }
 
-                # Skip review on obviously broken Python code — sandbox crash path handles it
-                if language == "Python" and not self._is_parseable(code):
-                    return {"revised_code": None, "issues": ["Syntax error – skipping review"]}
+                    # Skip review on obviously broken Python code — sandbox crash path handles it
+                    if language == "Python" and not self._is_parseable(code):
+                        return {"revised_code": None, "issues": ["Syntax error – skipping review"]}
 
-                verification = getattr(genome, "verification", None)
-                depth = (
-                    getattr(verification, "failure_diagnosis_strategy", "logical_trace")
-                    if verification
-                    else "logical_trace"
-                )
-                base_prompt = self._build_prompt(code, problem, language, depth)
+                    verification = getattr(genome, "verification", None)
+                    depth = (
+                        getattr(verification, "failure_diagnosis_strategy", "logical_trace")
+                        if verification
+                        else "logical_trace"
+                    )
+                    base_prompt = self._build_prompt(code, problem, language, depth)
 
-                # Language‑specific safety checks for Java and C++ to improve edge‑case handling
-                extra_instructions = ""
-                if language in ("Java", "C++"):
-                    extra_instructions = (
-                        "\nAdditionally, ensure that the review explicitly checks for:\n"
-                        "- Null pointer dereferences and proper null/empty guards.\n"
-                        "- Correct type usage and casting issues.\n"
-                        "- Resource management (e.g., closing streams, deleting allocated memory).\n"
-                        "- Bounds checking for arrays and collections.\n"
-                        "- Avoidance of undefined behavior and potential crashes.\n"
-                        "Provide concrete suggestions or code patches for any violations found."
+                    # Language‑specific safety checks for Java and C++ to improve edge‑case handling
+                    extra_instructions = ""
+                    if language in ("Java", "C++"):
+                        extra_instructions = (
+                            "\nAdditionally, ensure that the review explicitly checks for:\n"
+                            "- Null pointer dereferences and proper null/empty guards.\n"
+                            "- Correct type usage, casting, and generic/template parameter handling.\n"
+                            "- Resource management (e.g., closing streams, deleting allocated memory).\n"
+                            "- Bounds checking for arrays and collections.\n"
+                            "- Avoidance of undefined behavior and potential crashes.\n"
+                            "- Proper use of primitive vs. object types and memory ownership semantics.\n"
+                            "Provide concrete suggestions or code patches for any violations found."
+                        )
+                    else:
+                        # Generic safety reminders for other languages
+                        extra_instructions = (
+                            "\nAdditionally, consider common safety concerns such as:\n"
+                            "- Null or undefined value checks.\n"
+                            "- Correct type usage and casting.\n"
+                            "- Resource cleanup and leak prevention.\n"
+                            "- Bounds checking for collections.\n"
+                            "Offer concrete suggestions or patches where appropriate."
+                        )
+
+                    # Enforce a strict JSON response format to simplify parsing and avoid ambiguous output
+                    response_format = (
+                        "Respond strictly in JSON with the following schema (no extra text):\n"
+                        "{\n"
+                        "  \"revised_code\": <string|null>,\n"
+                        "  \"issues\": [<string>, ...]\n"
+                        "}\n"
                     )
 
-                # Enforce a strict JSON response format to simplify parsing and avoid ambiguous output
-                response_format = (
-                    "Respond strictly in JSON with the following schema (no extra text):\n"
-                    "{\n"
-                    "  \"revised_code\": <string|null>,\n"
-                    "  \"issues\": [<string>, ...]\n"
-                    "}\n"
-                )
+                    # Assemble the final user prompt
+                    sections = [response_format]
+                    if extra_instructions:
+                        sections.append(extra_instructions)
+                    sections.append(base_prompt)
+                    user_prompt = "\n---\n".join(sections)
 
-                # Assemble the final user prompt
-                sections = [response_format]
-                if extra_instructions:
-                    sections.append(extra_instructions)
-                sections.append(base_prompt)
-                user_prompt = "\n---\n".join(sections)
+                    # Trim prompt if it exceeds a safe character budget (≈ 8000 tokens)
+                    max_chars = 24000  # conservative upper bound for token limits
+                    if len(user_prompt) > max_chars:
+                        # Preserve the leading safety instructions and truncate the base prompt
+                        safe_prefix = "\n---\n".join(sections[:2]) + "\n---\n"
+                        truncated_base = base_prompt[: max_chars - len(safe_prefix)]
+                        user_prompt = safe_prefix + truncated_base
 
-                try:
-                    response = await self.client.create_completion(
-                        messages=[
-                            {"role": "system", "content": self.SYSTEM_PROMPT},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                        temperature=0.0,
-                        max_tokens=1024,
-                    )
-                    raw = response.get("content", "").strip()
-                    if not raw:
-                        # Empty response – treat as no changes needed
+                    try:
+                        response = await self.client.create_completion(
+                            messages=[
+                                {"role": "system", "content": self.SYSTEM_PROMPT},
+                                {"role": "user", "content": user_prompt},
+                            ],
+                            temperature=0.0,
+                            max_tokens=1024,
+                        )
+                        raw = response.get("content", "").strip()
+                        if not raw:
+                            # Empty response – treat as no changes needed
+                            return {"revised_code": None, "issues": []}
+                        return self._parse_response(raw, language)
+
+                    except Exception as e:
+                        print(f"      [Reviewer] Review call failed ({e}). Passing code through unchanged.")
                         return {"revised_code": None, "issues": []}
-                    return self._parse_response(raw, language)
-
-                except Exception as e:
-                    print(f"      [Reviewer] Review call failed ({e}). Passing code through unchanged.")
-                    return {"revised_code": None, "issues": []}
 
     # ------------------------------------------------------------------
     # Private helpers
